@@ -152,9 +152,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
 
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
-          <a href="index.html#pipeline" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Pipeline</a>
+          <a href="index.html#architecture" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Architecture</a>
           <a href="#endpoint-reference" class="font-label text-label-lg text-light-primary transition-colors duration-state-change" aria-current="page">API Reference</a>
-          <a href="index.html#pricing" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Rate Limits</a>
+          <a href="index.html#deploy" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Deploy</a>
           <a href="https://lead-routing-engine.onrender.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:text-light-primary-container transition-colors duration-state-change">
             <span>Live Demo</span>
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_outward</span>
@@ -204,8 +204,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <a href="#endpoint-reference" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">2. Inbound Webhook API</a>
               <a href="#integrations" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">3. Source Integrations</a>
               <a href="#pipeline-states" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">4. Statuses &amp; Replay</a>
-              <a href="#rate-limits" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">5. Rate Limits &amp; Mock Mode</a>
-              <a href="#api-signup" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">6. Get Sandbox Key</a>
+              <a href="#rate-limits" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">5. Mock Mode &amp; Hosting</a>
+              <a href="#api-signup" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface">6. Join Waitlist</a>
             </nav>
           </aside>
 
@@ -217,7 +217,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex flex-col gap-1">
                 <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">1. Authentication &amp; Headers</h2>
                 <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-                  Authenticate API requests using a Bearer key, or verify inbound form webhooks with a shared <span class="font-mono text-mono-sm text-light-on-surface">x-webhook-secret</span> header.
+                  Verify inbound form webhooks using the <span class="font-mono text-mono-sm text-light-on-surface">x-webhook-secret</span> header (when <span class="font-mono text-mono-sm text-light-on-surface">WEBHOOK_SECRET</span> is configured). Hosted Bearer API keys are in early access via the waitlist.
                 </p>
               </div>
 
@@ -232,14 +232,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </thead>
                   <tbody class="divide-y divide-light-outline-variant">
                     <tr>
-                      <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">Authorization</td>
-                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">Required (API)</td>
-                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Pass <span class="font-mono text-mono-sm text-light-on-surface">Bearer lp_live_...</span> for programmatic lead ingestion and replay.</td>
-                    </tr>
-                    <tr>
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">x-webhook-secret</td>
-                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">Required (Webhooks)</td>
-                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Shared secret for Typeform, Webflow, and HubSpot form webhooks.</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">Required (when set)</td>
+                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Shared secret matching <span class="font-mono text-mono-sm text-light-on-surface">WEBHOOK_SECRET</span> for Generic, Typeform, Webflow, and HubSpot webhooks.</td>
                     </tr>
                     <tr>
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">Content-Type</td>
@@ -278,14 +273,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                       <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Lead email. Free-mail domains (<span class="font-mono text-mono-sm">gmail.com</span>) short-circuit enrichment at 0 credits.</td>
                     </tr>
                     <tr>
-                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">name</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">name <span class="text-light-primary">*</span></td>
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">string</td>
                       <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Full name of the inbound contact.</td>
                     </tr>
                     <tr>
-                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">company</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">message <span class="text-light-primary">*</span></td>
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">string</td>
-                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Optional company name; inferred from domain if omitted.</td>
+                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Inbound form message or buying intent text used in ICP keyword scoring &amp; AI brief.</td>
                     </tr>
                     <tr>
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">source</td>
@@ -314,27 +309,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <div class="p-5 overflow-x-auto">
                   <pre id="doc-panel-curl" class="doc-code-panel font-mono text-mono-md text-dark-on-surface leading-relaxed"><code>curl -X POST https://lead-routing-engine.onrender.com/api/webhooks/inbound \
   -H &#34;Content-Type: application/json&#34; \
-  -H &#34;x-webhook-secret: dev_secret_local&#34; \
+  -H &#34;x-webhook-secret: YOUR_WEBHOOK_SECRET&#34; \
   -d &#39;{
-    &#34;email&#34;: &#34;sarah.jenkins@acmecloud.io&#34;,
+    &#34;email&#34;: &#34;sarah@acmecloud.io&#34;,
     &#34;name&#34;: &#34;Sarah Jenkins&#34;,
-    &#34;role&#34;: &#34;VP of Revenue Operations&#34;,
-    &#34;company&#34;: &#34;Acme Cloud&#34;,
-    &#34;source&#34;: &#34;typeform&#34;
+    &#34;message&#34;: &#34;Looking to automate outbound for our 15-person SDR team.&#34;,
+    &#34;source&#34;: &#34;generic&#34;
   }&#39;</code></pre>
 
                   <pre id="doc-panel-ts" class="doc-code-panel hidden font-mono text-mono-md text-dark-on-surface leading-relaxed"><code>const response = await fetch(&#34;https://lead-routing-engine.onrender.com/api/webhooks/inbound&#34;, {
   method: &#34;POST&#34;,
   headers: {
     &#34;Content-Type&#34;: &#34;application/json&#34;,
-    &#34;x-webhook-secret&#34;: process.env.LEADKERNEL_WEBHOOK_SECRET!,
+    &#34;x-webhook-secret&#34;: process.env.WEBHOOK_SECRET!,
   },
   body: JSON.stringify({
-    email: &#34;sarah.jenkins@acmecloud.io&#34;,
+    email: &#34;sarah@acmecloud.io&#34;,
     name: &#34;Sarah Jenkins&#34;,
-    role: &#34;VP of Revenue Operations&#34;,
-    company: &#34;Acme Cloud&#34;,
-    source: &#34;typeform&#34;,
+    message: &#34;Looking to automate outbound for our 15-person SDR team.&#34;,
+    source: &#34;generic&#34;,
   }),
 });
 const result = await response.json();</code></pre>
@@ -343,28 +336,25 @@ const result = await response.json();</code></pre>
 
 res = requests.post(
     &#34;https://lead-routing-engine.onrender.com/api/webhooks/inbound&#34;,
-    headers={&#34;x-webhook-secret&#34;: os.environ[&#34;LEADKERNEL_WEBHOOK_SECRET&#34;]},
+    headers={&#34;x-webhook-secret&#34;: os.environ[&#34;WEBHOOK_SECRET&#34;]},
     json={
-        &#34;email&#34;: &#34;sarah.jenkins@acmecloud.io&#34;,
+        &#34;email&#34;: &#34;sarah@acmecloud.io&#34;,
         &#34;name&#34;: &#34;Sarah Jenkins&#34;,
-        &#34;role&#34;: &#34;VP of Revenue Operations&#34;,
-        &#34;company&#34;: &#34;Acme Cloud&#34;,
-        &#34;source&#34;: &#34;typeform&#34;,
+        &#34;message&#34;: &#34;Looking to automate outbound for our 15-person SDR team.&#34;,
+        &#34;source&#34;: &#34;generic&#34;,
     },
     timeout=5,
 )
 print(res.json())</code></pre>
 
                   <pre id="doc-panel-res" class="doc-code-panel hidden font-mono text-mono-md text-dark-primary leading-relaxed"><code>{
-  &#34;status&#34;: &#34;SUCCESS&#34;,
-  &#34;lead_id&#34;: &#34;ld_01JFX9Q2K7&#34;,
-  &#34;icp_score&#34;: 92,
-  &#34;tier&#34;: &#34;HIGH&#34;,
-  &#34;enrichment_provider&#34;: &#34;apollo&#34;,
-  &#34;crm_dedup&#34;: &#34;upserted&#34;,
-  &#34;assigned_owner&#34;: &#34;@alex-enterprise-ae&#34;,
-  &#34;slack_cooldown_skipped&#34;: false,
-  &#34;latency_ms&#34;: 840
+  &#34;status&#34;: &#34;PROCESSED&#34;,
+  &#34;runStatus&#34;: &#34;SUCCESS&#34;,
+  &#34;qualification&#34;: { &#34;score&#34;: 92, &#34;tier&#34;: &#34;HIGH&#34; },
+  &#34;enrichment&#34;: { &#34;source&#34;: &#34;APOLLO&#34;, &#34;employeeCount&#34;: 240 },
+  &#34;crmSync&#34;: { &#34;action&#34;: &#34;CREATED&#34; },
+  &#34;slackAlert&#34;: { &#34;alertStatus&#34;: &#34;SENT&#34; },
+  &#34;assignedRep&#34;: { &#34;name&#34;: &#34;Elena Rostova&#34;, &#34;segment&#34;: &#34;ENTERPRISE&#34; }
 }</code></pre>
                 </div>
               </div>
@@ -391,7 +381,7 @@ print(res.json())</code></pre>
                     <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Connect Typeform in 2 steps</h3>
                     <ol class="list-decimal list-inside flex flex-col gap-2 font-body text-body-md text-light-on-surface-variant">
                       <li>In Typeform, open <strong class="text-light-on-surface">Connect → Webhooks</strong> and paste <span class="font-mono text-mono-sm text-light-primary">https://lead-routing-engine.onrender.com/api/webhooks/inbound</span>.</li>
-                      <li>Set your secret token in Typeform to match <span class="font-mono text-mono-sm text-light-on-surface">LEADKERNEL_WEBHOOK_SECRET</span>. LeadKernel extracts <span class="font-mono text-mono-sm">form_response.answers</span> automatically.</li>
+                      <li>Set your secret token in Typeform to match <span class="font-mono text-mono-sm text-light-on-surface">WEBHOOK_SECRET</span>. LeadKernel extracts <span class="font-mono text-mono-sm">form_response.answers</span> automatically.</li>
                     </ol>
                   </div>
 
@@ -428,7 +418,7 @@ print(res.json())</code></pre>
                 <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full rounded border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-2">
                   <header class="flex flex-wrap items-center justify-between gap-2">
                     <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">PARTIAL_FAILURE &amp; Replay</h3>
-                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">POST /api/leads/:id/replay</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">POST /api/runs/:id/replay</span>
                   </header>
                   <div>
                     <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">If an LLM brief or enrichment step times out, LeadKernel persists <span class="font-mono text-mono-sm">rawPayload</span> and lets you replay the run from the dashboard or API.</p>
@@ -439,7 +429,7 @@ print(res.json())</code></pre>
                 <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full rounded border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-2">
                   <header class="flex flex-wrap items-center justify-between gap-2">
                     <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">24h Slack Cooldown</h3>
-                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">COOLDOWN</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">SUPPRESSED_COOLDOWN</span>
                   </header>
                   <div>
                     <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Repeat form fills from the same lead within 24 hours update HubSpot cleanly while suppressing duplicate Slack pings.</p>
@@ -451,9 +441,9 @@ print(res.json())</code></pre>
             <!-- 5. Rate Limits & Mock Mode -->
             <section id="rate-limits" class="flex flex-col gap-gutter-md">
               <div class="flex flex-col gap-1">
-                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">5. Rate Limits &amp; Local Mock Mode</h2>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">5. Local Mock Mode &amp; Hosted Early Access</h2>
                 <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-                  Run locally with <span class="font-mono text-mono-sm text-light-on-surface">MOCK_MODE=true</span> to simulate Apollo, People Data Labs, OpenAI, HubSpot, and Slack with zero paid API keys. Production keys support up to <span class="font-mono text-mono-sm tabular-nums text-light-on-surface">120 req/sec</span>.
+                  Run locally with <span class="font-mono text-mono-sm text-light-on-surface">MOCK_MODE=true</span> to simulate Apollo, People Data Labs, Gemini/OpenAI, HubSpot, and Slack with zero paid API keys. External enrichment and AI calls use 4-second step timeouts with graceful fallback.
                 </p>
               </div>
             </section>
