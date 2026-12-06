@@ -164,7 +164,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-sm">
           <!-- COMPONENT: button-primary -->
           <a href="#api-signup" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-4 py-2 transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">Request API Key</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Waitlist</span>
           </a>
         </div>
       </div>
@@ -458,22 +458,25 @@ print(res.json())</code></pre>
               </div>
             </section>
 
-            <!-- 6. Sandbox API Key Request -->
+            <!-- 6. Early Access Waitlist -->
             <section id="api-signup" class="rounded border border-light-primary bg-light-surface-container-lowest p-6 flex flex-col gap-gutter-md">
               <div class="flex flex-col gap-1">
-                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Request a Sandbox API Key</h2>
-                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Start testing <span class="font-mono text-mono-sm">POST /api/webhooks/inbound</span> with 1,000 free leads/month.</p>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Join the Early Access Waitlist</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">API keys roll out in weekly batches. Request access below, or test <span class="font-mono text-mono-sm">POST /api/webhooks/inbound</span> locally in <span class="font-mono text-mono-sm">MOCK_MODE=true</span>.</p>
               </div>
               <form id="docs-signup-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm" novalidate>
                 <input id="docs-email-input" type="email" required placeholder="revops@company.com" class="flex-1 rounded border border-light-outline-variant bg-light-surface px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded bg-light-primary text-light-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">key</span>
-                  <span>Generate Sandbox Key</span>
+                <select id="docs-plan-select" class="sm:w-48 rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="sandbox">Sandbox ($0/mo)</option>
+                  <option value="production">Production ($199/mo)</option>
+                </select>
+                <button id="docs-submit-btn" type="submit" class="inline-flex items-center justify-center gap-2 rounded bg-light-primary text-light-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60 disabled:cursor-not-allowed shrink-0">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span>
+                  <span id="docs-submit-label">Join Waitlist</span>
                 </button>
               </form>
-              <div id="docs-key-result" class="hidden rounded bg-dark-surface-container-lowest px-4 py-3 font-mono text-mono-md text-dark-primary">
-                Provisioned: lp_live_8c4e19a0f2b74d318e6c5a09
-              </div>
+              <div id="docs-waitlist-error" role="alert" class="hidden rounded border border-light-error bg-light-error-container px-4 py-3 font-body text-body-sm text-light-on-error-container"></div>
+              <div id="docs-waitlist-result" class="hidden rounded border border-light-primary bg-light-surface-container-low px-4 py-3 font-body text-body-sm text-light-on-surface"></div>
             </section>
 
           </div>
@@ -562,21 +565,73 @@ print(res.json())</code></pre>
         });
       });
 
-      // 3. Docs API key form
+      // 3. Docs Waitlist form
       var form = document.getElementById('docs-signup-form');
       var input = document.getElementById('docs-email-input');
-      var result = document.getElementById('docs-key-result');
+      var planSelect = document.getElementById('docs-plan-select');
+      var submitBtn = document.getElementById('docs-submit-btn');
+      var submitLabel = document.getElementById('docs-submit-label');
+      var result = document.getElementById('docs-waitlist-result');
+      var errorBox = document.getElementById('docs-waitlist-error');
       if (form) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var val = (input.value || '').trim();
-          if (!val || val.indexOf('@') === -1) {
+          if (!val || val.indexOf('@') === -1 || val.indexOf('.') === -1) {
             input.focus();
             input.setAttribute('aria-invalid', 'true');
+            if (errorBox) {
+              errorBox.textContent = 'Please enter a valid work email address.';
+              errorBox.classList.remove('hidden');
+            }
             return;
           }
           input.removeAttribute('aria-invalid');
-          result.classList.remove('hidden');
+          if (errorBox) errorBox.classList.add('hidden');
+          if (result) result.classList.add('hidden');
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitLabel) submitLabel.textContent = 'Joining...';
+          var coldHint = setTimeout(function () {
+            if (submitLabel && submitBtn && submitBtn.disabled) {
+              submitLabel.textContent = 'Waking server...';
+            }
+          }, 3000);
+
+          fetch('https://lead-routing-engine.onrender.com/api/waitlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: val,
+              plan: planSelect ? planSelect.value : 'sandbox',
+              source: 'leadkernel-docs'
+            })
+          })
+            .then(function (res) {
+              return res.json().then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (resp) {
+              clearTimeout(coldHint);
+              if (!resp.ok || !resp.data || !resp.data.ok) {
+                throw new Error((resp.data && resp.data.error) || 'Could not join waitlist.');
+              }
+              var entry = resp.data.entry || {};
+              result.textContent = (resp.data.alreadyJoined ? 'Updated waitlist entry for ' : 'Added to early access waitlist: ')
+                + (entry.email || val) + ' (' + (entry.plan || 'sandbox') + ').';
+              result.classList.remove('hidden');
+            })
+            .catch(function (err) {
+              clearTimeout(coldHint);
+              if (errorBox) {
+                errorBox.textContent = (err && err.message) || 'Network error while joining waitlist. Please try again.';
+                errorBox.classList.remove('hidden');
+              }
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+              if (submitLabel) submitLabel.textContent = 'Join Waitlist';
+            });
         });
       }
     })();

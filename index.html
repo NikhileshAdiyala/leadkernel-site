@@ -164,7 +164,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-sm">
           <!-- COMPONENT: button-primary -->
           <a href="#api-signup" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-4 py-2 transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">Request API Key</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Waitlist</span>
           </a>
         </div>
       </div>
@@ -184,8 +184,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-2xl text-pretty">Send raw form submissions to one webhook. LeadKernel enriches accounts, scores against your ICP, drafts an AI sales brief, deduplicates your CRM, and routes high-fit leads straight to Slack.</p>
 
-          <!-- Inline API Key Signup Form -->
-          <form id="hero-signup-form" class="w-full max-w-xl flex flex-col gap-gutter-sm pt-2" novalidate>
+          <!-- Inline Early Access Waitlist Form -->
+          <form id="hero-signup-form" class="w-full max-w-2xl flex flex-col gap-gutter-sm pt-2" novalidate>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
               <!-- COMPONENT: input-field-icon -->
               <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex-1 flex flex-col text-left">
@@ -196,33 +196,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </label>
 
+              <label class="flex flex-col text-left sm:w-48">
+                <span class="sr-only font-label text-label-lg">Plan interest</span>
+                <select id="hero-plan-select" class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="sandbox">Sandbox ($0/mo)</option>
+                  <option value="production">Production ($199/mo)</option>
+                </select>
+              </label>
+
               <!-- COMPONENT: button-with-icon -->
-              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-2 rounded bg-light-primary text-light-on-primary px-5 py-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary shrink-0">
-                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">key</span>
-                <span data-design-text-token="label-lg" class="font-label text-label-lg">Generate API Key</span>
+              <button id="hero-submit-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-2 rounded bg-light-primary text-light-on-primary px-5 py-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-60 disabled:cursor-not-allowed shrink-0">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span>
+                <span id="hero-submit-label" data-design-text-token="label-lg" class="font-label text-label-lg">Join Waitlist</span>
               </button>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col text-left">
+                <span class="sr-only">Company name (optional)</span>
+                <input id="hero-company-input" type="text" maxlength="120" placeholder="Company (optional)" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+              <label class="flex flex-col text-left">
+                <span class="sr-only">CRM (optional)</span>
+                <select id="hero-crm-select" class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="">CRM: HubSpot / Salesforce (optional)</option>
+                  <option value="HubSpot">HubSpot</option>
+                  <option value="Salesforce">Salesforce</option>
+                  <option value="Other">Other CRM</option>
+                </select>
+              </label>
+            </div>
+
             <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-1">
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">1,000 free leads/month · No credit card required</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Early access rolling out weekly · Test the live demo immediately</span>
               <span aria-hidden="true" class="text-light-outline-variant">·</span>
               <a href="https://lead-routing-engine.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-light-primary hover:underline">Open Live RevOps Console</a>
             </div>
           </form>
 
-          <!-- Interactive API Key Result (revealed on submit) -->
-          <div id="api-key-result" class="hidden w-full max-w-xl rounded border border-light-primary bg-light-surface-container-low p-4 text-left">
+          <!-- Waitlist Error Banner -->
+          <div id="waitlist-error" role="alert" class="hidden w-full max-w-2xl rounded border border-light-error bg-light-error-container px-4 py-3 text-left font-body text-body-sm text-light-on-error-container"></div>
+
+          <!-- Waitlist Confirmation (revealed on real API response) -->
+          <div id="waitlist-result" class="hidden w-full max-w-2xl rounded border border-light-primary bg-light-surface-container-low p-4 text-left">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-light-primary text-body-lg" aria-hidden="true">check_circle</span>
-                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Sandbox API key provisioned for <span id="provisioned-email" class="font-mono text-mono-sm text-light-primary"></span></span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface" id="waitlist-status-heading">You're on the early access waitlist</span>
               </div>
-              <button id="copy-key-btn" type="button" class="inline-flex items-center gap-1 rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
-                <span id="copy-key-label">Copy key</span>
-              </button>
+              <span id="waitlist-plan-badge" class="rounded-full border border-light-primary bg-light-surface-variant px-2.5 py-0.5 font-mono text-mono-sm text-light-primary"></span>
             </div>
-            <div class="mt-2 rounded bg-dark-surface-container-lowest px-3 py-2 font-mono text-mono-md text-dark-primary select-all" id="generated-api-key">lp_live_8c4e19a0f2b74d318e6c5a09</div>
+            <p class="mt-2 font-body text-body-sm text-light-on-surface-variant">
+              Saved for <span id="waitlist-email-display" class="font-mono text-mono-sm text-light-on-surface"></span>.
+              <span id="waitlist-position-note"></span>
+              Want to inspect the qualification &amp; routing pipeline right now?
+              <a href="https://lead-routing-engine.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-label text-light-primary hover:underline">Open Live Console</a>.
+            </p>
           </div>
         </div>
       </section>
@@ -489,8 +518,8 @@ const routed = await res.json();</code></pre>
                 </ul>
               </div>
               <footer class="pt-4 border-t border-light-outline-variant">
-                <a href="#api-signup" class="w-full inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-4 py-2.5 transition-colors duration-state-change hover:bg-light-surface-container-low">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Sandbox Key</span>
+                <a href="#api-signup" data-select-plan="sandbox" class="w-full inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-4 py-2.5 transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Sandbox Waitlist</span>
                 </a>
               </footer>
             </article>
@@ -521,8 +550,8 @@ const routed = await res.json();</code></pre>
                 </ul>
               </div>
               <footer class="pt-4 border-t border-light-outline-variant">
-                <a href="#api-signup" class="w-full inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-4 py-2.5 transition-colors duration-state-change hover:bg-light-primary-container">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Request Production Key</span>
+                <a href="#api-signup" data-select-plan="production" class="w-full inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-4 py-2.5 transition-colors duration-state-change hover:bg-light-primary-container">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Request Production Access</span>
                 </a>
               </footer>
             </article>
@@ -554,40 +583,102 @@ const routed = await res.json();</code></pre>
 
   <script>
     (function () {
-      // 1. Self-serve API key form
+      // 1. Waitlist signup form (posts to lead-routing-engine /api/waitlist)
+      var WAITLIST_ENDPOINT = 'https://lead-routing-engine.onrender.com/api/waitlist';
       var form = document.getElementById('hero-signup-form');
       var emailInput = document.getElementById('hero-email-input');
-      var resultBox = document.getElementById('api-key-result');
-      var provisionedEmail = document.getElementById('provisioned-email');
-      var copyKeyBtn = document.getElementById('copy-key-btn');
-      var copyKeyLabel = document.getElementById('copy-key-label');
-      var generatedKeyEl = document.getElementById('generated-api-key');
+      var planSelect = document.getElementById('hero-plan-select');
+      var companyInput = document.getElementById('hero-company-input');
+      var crmSelect = document.getElementById('hero-crm-select');
+      var submitBtn = document.getElementById('hero-submit-btn');
+      var submitLabel = document.getElementById('hero-submit-label');
+      var resultBox = document.getElementById('waitlist-result');
+      var errorBox = document.getElementById('waitlist-error');
+      var statusHeading = document.getElementById('waitlist-status-heading');
+      var planBadge = document.getElementById('waitlist-plan-badge');
+      var emailDisplay = document.getElementById('waitlist-email-display');
+      var positionNote = document.getElementById('waitlist-position-note');
+
+      document.querySelectorAll('[data-select-plan]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          var chosen = link.getAttribute('data-select-plan');
+          if (planSelect && (chosen === 'sandbox' || chosen === 'production')) {
+            planSelect.value = chosen;
+          }
+          if (emailInput) {
+            setTimeout(function () { emailInput.focus(); }, 100);
+          }
+        });
+      });
 
       if (form) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var email = (emailInput.value || '').trim();
-          if (!email || email.indexOf('@') === -1) {
+          if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) {
             emailInput.focus();
             emailInput.setAttribute('aria-invalid', 'true');
+            if (errorBox) {
+              errorBox.textContent = 'Please enter a valid work email address.';
+              errorBox.classList.remove('hidden');
+            }
             return;
           }
           emailInput.removeAttribute('aria-invalid');
-          provisionedEmail.textContent = email;
-          resultBox.classList.remove('hidden');
-        });
-      }
+          if (errorBox) errorBox.classList.add('hidden');
+          if (resultBox) resultBox.classList.add('hidden');
 
-      if (copyKeyBtn && generatedKeyEl) {
-        copyKeyBtn.addEventListener('click', function () {
-          var keyText = generatedKeyEl.textContent.trim();
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(keyText).catch(function () {});
-          }
-          copyKeyLabel.textContent = 'Copied';
-          setTimeout(function () {
-            copyKeyLabel.textContent = 'Copy key';
-          }, 1500);
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitLabel) submitLabel.textContent = 'Joining...';
+          var coldStartHint = setTimeout(function () {
+            if (submitLabel && submitBtn && submitBtn.disabled) {
+              submitLabel.textContent = 'Waking server...';
+            }
+          }, 3000);
+
+          fetch(WAITLIST_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email,
+              plan: planSelect ? planSelect.value : 'sandbox',
+              company: companyInput ? companyInput.value.trim() : '',
+              crm: crmSelect ? crmSelect.value : '',
+              source: 'leadkernel-site'
+            })
+          })
+            .then(function (res) {
+              return res.json().then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (resp) {
+              clearTimeout(coldStartHint);
+              if (!resp.ok || !resp.data || !resp.data.ok) {
+                throw new Error((resp.data && resp.data.error) || 'Could not join waitlist.');
+              }
+              var entry = resp.data.entry || {};
+              statusHeading.textContent = resp.data.alreadyJoined
+                ? 'Waitlist preferences updated'
+                : "You're on the early access waitlist";
+              planBadge.textContent = (entry.plan || 'sandbox').toUpperCase();
+              emailDisplay.textContent = entry.email || email;
+              positionNote.textContent = resp.data.totalWaitlistCount
+                ? 'Spot #' + resp.data.totalWaitlistCount + ' recorded.'
+                : '';
+              resultBox.classList.remove('hidden');
+            })
+            .catch(function (err) {
+              clearTimeout(coldStartHint);
+              if (errorBox) {
+                errorBox.textContent = (err && err.message) || 'Network error while joining waitlist. Please try again.';
+                errorBox.classList.remove('hidden');
+              }
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+              if (submitLabel) submitLabel.textContent = 'Join Waitlist';
+            });
         });
       }
 
