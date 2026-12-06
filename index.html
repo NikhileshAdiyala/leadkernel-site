@@ -2,6 +2,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LeadKernel — Automated Inbound Qualification &amp; Routing Engine</title>
+  <meta name="description" content="Normalize inbound webhooks, block free emails at zero enrichment cost, enrich via Apollo and PDL, score ICP fit, deduplicate HubSpot, and route high-fit leads to Slack.">
+  <link rel="canonical" href="https://nikhileshadiyala.github.io/leadkernel-site/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23A32800'/%3E%3Ctext x='6' y='22' font-family='monospace' font-size='16' font-weight='bold' fill='%23FFFFFF'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nikhileshadiyala.github.io/leadkernel-site/">
+  <meta property="og:title" content="LeadKernel — Deterministic Lead Routing for HubSpot + Slack">
+  <meta property="og:description" content="Block free emails at 0 credits, enrich via Apollo -> PDL, score ICP fit, deduplicate HubSpot, and alert reps in Slack.">
+  <meta property="og:image" content="https://nikhileshadiyala.github.io/leadkernel-site/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LeadKernel — Deterministic Lead Routing for HubSpot + Slack">
+  <meta name="twitter:description" content="Block free emails at 0 credits, enrich via Apollo -> PDL, score ICP fit, deduplicate HubSpot, and alert reps in Slack.">
+  <meta name="twitter:image" content="https://nikhileshadiyala.github.io/leadkernel-site/og-image.png">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -126,8 +138,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="#api-signup" class="inline-flex items-center justify-center rounded-sm bg-light-primary text-light-on-primary px-4 py-2 font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
             <span>Join Waitlist</span>
           </a>
+          <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center rounded-sm border border-light-outline-variant bg-light-surface-container-lowest p-2 text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu</span>
+          </button>
         </div>
       </div>
+
+      <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden md:hidden border-t border-light-outline-variant bg-light-surface px-gutter-md py-3 flex flex-col gap-2.5">
+        <a href="#architecture" class="mobile-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">Architecture</a>
+        <a href="#rule-config" class="mobile-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">Rule Config</a>
+        <a href="docs.html" class="mobile-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">API Docs</a>
+        <a href="https://lead-routing-engine.onrender.com/" target="_blank" rel="noopener noreferrer" class="mobile-nav-link inline-flex items-center gap-1 font-label text-label-lg text-light-primary">
+          <span>Live Console</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_outward</span>
+        </a>
+      </nav>
     </header>
 
     <main class="flex-1">
@@ -196,16 +221,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Right Column: Live Execution Trace Panel (6 cols) -->
           <div class="lg:col-span-6">
             <div class="rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface overflow-hidden">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-outline-variant bg-dark-surface-container-low px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-outline-variant bg-dark-surface-container-low px-4 py-2.5">
                 <div class="flex items-center gap-2">
                   <span class="font-mono text-mono-sm text-dark-primary">POST</span>
                   <span class="font-mono text-mono-sm text-dark-on-surface">/api/webhooks/inbound</span>
                 </div>
-                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">201 CREATED · x-webhook-secret</span>
+                <div class="flex items-center gap-1" role="tablist" aria-label="Sample trace scenarios">
+                  <button type="button" role="tab" aria-selected="true" data-trace="corporate" class="trace-tab rounded-sm px-2.5 py-1 font-mono text-mono-sm bg-dark-surface-container text-dark-primary">Corporate (HIGH)</button>
+                  <button type="button" role="tab" aria-selected="false" data-trace="freemail" class="trace-tab rounded-sm px-2.5 py-1 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-on-surface">Free-Mail Gate</button>
+                </div>
               </div>
 
               <div class="p-5 flex flex-col gap-4">
-                <pre class="font-mono text-mono-md text-dark-on-surface-variant leading-relaxed overflow-x-auto"><code>{
+                <pre id="trace-payload" class="font-mono text-mono-md text-dark-on-surface-variant leading-relaxed overflow-x-auto"><code>{
   &#34;name&#34;: &#34;Sarah Jenkins&#34;,
   &#34;email&#34;: &#34;sarah@acmecloud.io&#34;,
   &#34;message&#34;: &#34;Automating outbound for our 15-person SDR team.&#34;,
@@ -215,23 +243,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <div class="border-t border-dark-outline-variant pt-4 flex flex-col gap-2 font-mono text-mono-sm">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-dark-on-surface-variant">01 · free_email_gate</span>
-                    <span class="text-dark-on-surface tabular-nums">CORPORATE · 0ms</span>
+                    <span id="trace-step-1" class="text-dark-on-surface tabular-nums">CORPORATE · 0ms</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-dark-on-surface-variant">02 · waterfall_enrich</span>
-                    <span class="text-dark-on-surface tabular-nums">APOLLO (240 emp, Series B)</span>
+                    <span id="trace-step-2" class="text-dark-on-surface tabular-nums">APOLLO (240 emp, Series B)</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-dark-on-surface-variant">03 · icp_rubric_score</span>
-                    <span class="text-dark-primary tabular-nums">92/100 (HIGH)</span>
+                    <span id="trace-step-3" class="text-dark-primary tabular-nums">92/100 (HIGH)</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-dark-on-surface-variant">04 · hubspot_dedup</span>
-                    <span class="text-dark-on-surface tabular-nums">CREATED · hubspot_owner_id</span>
+                    <span id="trace-step-4" class="text-dark-on-surface tabular-nums">CREATED · hubspot_owner_id</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-dark-on-surface-variant">05 · slack_dispatch</span>
-                    <span class="text-dark-on-surface tabular-nums">#inbound-high-intent · SENT</span>
+                    <span id="trace-step-5" class="text-dark-on-surface tabular-nums">#inbound-high-intent · SENT</span>
                   </div>
                 </div>
               </div>
@@ -432,6 +460,79 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
+      // Passive Render cold-start warm-up ping (no-cors prevents CORS console errors)
+      window.addEventListener('load', function () {
+        fetch('https://lead-routing-engine.onrender.com/api/health', {
+          mode: 'no-cors',
+          cache: 'no-store'
+        }).catch(function () {});
+      });
+
+      // Mobile navigation toggle
+      var mobileBtn = document.getElementById('mobile-menu-btn');
+      var mobileNav = document.getElementById('mobile-nav');
+      if (mobileBtn && mobileNav) {
+        mobileBtn.addEventListener('click', function () {
+          var isHidden = mobileNav.classList.contains('hidden');
+          mobileNav.classList.toggle('hidden', !isHidden);
+          mobileBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+        mobileNav.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileNav.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Hero sample trace toggle (Corporate HIGH vs Free-Email Gate)
+      var traceScenarios = {
+        corporate: {
+          payload: '{\n  "name": "Sarah Jenkins",\n  "email": "sarah@acmecloud.io",\n  "message": "Automating outbound for our 15-person SDR team.",\n  "source": "typeform"\n}',
+          steps: [
+            'CORPORATE · 0ms',
+            'APOLLO (240 emp, Series B)',
+            '92/100 (HIGH)',
+            'CREATED · hubspot_owner_id',
+            '#inbound-high-intent · SENT'
+          ]
+        },
+        freemail: {
+          payload: '{\n  "name": "Alex Rivera",\n  "email": "alex.rivera@gmail.com",\n  "message": "Interested in enterprise pricing.",\n  "source": "webflow"\n}',
+          steps: [
+            'BLOCKED (gmail.com) · 0 credits',
+            'SKIPPED_FREE_EMAIL',
+            '22/100 (CAPPED LOW)',
+            'SKIPPED_LOW_FIT (CRM clean)',
+            'SKIPPED (no rep noise)'
+          ]
+        }
+      };
+      var traceTabs = document.querySelectorAll('.trace-tab');
+      var tracePayloadEl = document.getElementById('trace-payload');
+      var traceStepEls = [1, 2, 3, 4, 5].map(function (i) {
+        return document.getElementById('trace-step-' + i);
+      });
+      traceTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var key = tab.getAttribute('data-trace');
+          var sc = traceScenarios[key];
+          if (!sc || !tracePayloadEl) return;
+          traceTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-dark-surface-container', 'text-dark-primary');
+            t.classList.add('text-dark-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.remove('text-dark-on-surface-variant');
+          tab.classList.add('bg-dark-surface-container', 'text-dark-primary');
+          tracePayloadEl.querySelector('code').textContent = sc.payload;
+          traceStepEls.forEach(function (el, idx) {
+            if (el) el.textContent = sc.steps[idx];
+          });
+        });
+      });
+
       var WAITLIST_ENDPOINT = 'https://lead-routing-engine.onrender.com/api/waitlist';
       var form = document.getElementById('wp-signup-form');
       var emailInput = document.getElementById('wp-email-input');
