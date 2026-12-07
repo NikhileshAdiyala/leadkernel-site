@@ -170,7 +170,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </h1>
 
             <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
-              One webhook normalizes Typeform, Webflow, and HubSpot payloads, blocks free-mail domains at zero credit cost, runs an Apollo → PDL waterfall, scores ICP fit, drafts a pre-call brief, deduplicates HubSpot, and dispatches territory-routed Slack alerts.
+              One webhook normalizes Typeform, Webflow, and HubSpot payloads, quarantines disposable-domain &amp; spam bots upfront, blocks free-mail domains at zero credit cost, runs an Apollo → PDL waterfall, scores ICP fit, deduplicates HubSpot, and dispatches territory-routed Slack alerts.
             </p>
 
             <!-- Inline Early Access Waitlist Form -->
@@ -226,9 +226,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="font-mono text-mono-sm text-dark-primary">POST</span>
                   <span class="font-mono text-mono-sm text-dark-on-surface">/api/webhooks/inbound</span>
                 </div>
-                <div class="flex items-center gap-1" role="tablist" aria-label="Sample trace scenarios">
+                <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Sample trace scenarios">
                   <button type="button" role="tab" aria-selected="true" data-trace="corporate" class="trace-tab rounded-sm px-2.5 py-1 font-mono text-mono-sm bg-dark-surface-container text-dark-primary">Corporate (HIGH)</button>
                   <button type="button" role="tab" aria-selected="false" data-trace="freemail" class="trace-tab rounded-sm px-2.5 py-1 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-on-surface">Free-Mail Gate</button>
+                  <button type="button" role="tab" aria-selected="false" data-trace="bot" class="trace-tab rounded-sm px-2.5 py-1 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-on-surface">Bot Trap</button>
                 </div>
               </div>
 
@@ -297,8 +298,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-mono text-mono-sm text-light-on-surface-variant">STAGE B</span>
                 <span class="font-mono text-mono-sm text-light-on-surface-variant">0 CREDITS</span>
               </div>
-              <span class="font-headline text-headline-sm text-light-on-surface">Free-Email Gate</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant">Short-circuits gmail.com, yahoo.com, and proton.me before paid enrichment calls.</span>
+              <span class="font-headline text-headline-sm text-light-on-surface">Bot &amp; Free-Email Gate</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Quarantines disposable domains, honeypots &amp; spam bots and skips free-mail enrichment.</span>
             </button>
 
             <button type="button" role="tab" aria-selected="false" data-wp-stage="waterfall" class="wp-stage-btn text-left bg-light-surface-container-lowest p-5 flex flex-col gap-2 hover:bg-light-surface-container-low transition-colors duration-state-change">
@@ -384,6 +385,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant">
+              <div class="p-4 flex flex-col gap-1">
+                <span class="font-label text-label-lg text-light-on-surface">Bot quarantine &amp; one-click Clear All Bots</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Disposable email domains, honeypots, link spam, headless UAs, and StopForumSpam hits are quarantined (<span class="font-mono text-mono-sm">SKIPPED_BOT</span>) before touching HubSpot or Slack.</span>
+              </div>
               <div class="p-4 flex flex-col gap-1">
                 <span class="font-label text-label-lg text-light-on-surface">Zero wasted enrichment credits</span>
                 <span class="font-body text-body-sm text-light-on-surface-variant">Consumer domains short-circuit (<span class="font-mono text-mono-sm">SKIPPED_FREE_EMAIL</span>) before Apollo or PDL are called.</span>
@@ -506,6 +511,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             'SKIPPED_LOW_FIT (CRM clean)',
             'SKIPPED (no rep noise)'
           ]
+        },
+        bot: {
+          payload: '{\n  "name": "xk92jf82kd92jf8a",\n  "email": "promo99@mailinator.com",\n  "message": "Buy backlinks at http://spam1.example.com",\n  "source": "contact_form"\n}',
+          steps: [
+            'QUARANTINED_BOT (100/100 risk)',
+            'SKIPPED_BOT · 0 credits',
+            '0/100 (disposable + spam)',
+            'SKIPPED_BOT (HubSpot clean)',
+            'SKIPPED (Clear All Bots ready)'
+          ]
         }
       };
       var traceTabs = document.querySelectorAll('.trace-tab');
@@ -621,7 +636,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var stageNotes = {
         inbound: ['STAGE A · INBOUND WEBHOOK', 'Persists rawPayload before processing so failed runs can be replayed via POST /api/runs/:id/replay.'],
-        gate: ['STAGE B · FREE-EMAIL GATE', 'Matches consumer domains (gmail.com, yahoo.com, outlook.com, hotmail.com, icloud.com, proton.me), caps tier at LOW, and skips paid API calls.'],
+        gate: ['STAGE B · BOT & FREE-EMAIL GATE', 'Quarantines disposable domains (mailinator.com, yopmail.com), honeypots, spam links, headless UAs, and StopForumSpam hits (SKIPPED_BOT), and skips consumer domains (SKIPPED_FREE_EMAIL).'],
         waterfall: ['STAGE C · 2-STEP WATERFALL', 'Calls Apollo first; on miss or 4s timeout, falls back to People Data Labs and deterministic domain metadata.'],
         icp: ['STAGE D · ICP SCORING & AI BRIEF', 'Applies live RoutingConfig weights (0–100) from SQLite and generates a 3-bullet pre-call brief via Gemini or OpenAI.'],
         crm: ['STAGE E · HUBSPOT DEDUP & ROUTE', 'Upserts HubSpot Contacts by normalized email, links Company by domain, and assigns round-robin territory owner via hubspot_owner_id.'],

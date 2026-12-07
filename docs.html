@@ -272,6 +272,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                       <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">enum</td>
                       <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant"><span class="font-mono text-mono-sm">typeform</span> | <span class="font-mono text-mono-sm">webflow</span> | <span class="font-mono text-mono-sm">hubspot</span> | <span class="font-mono text-mono-sm">generic</span></td>
                     </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">honeypot / website_url</td>
+                      <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">string?</td>
+                      <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant">Optional hidden trap field; any non-empty value quarantines the submission as <span class="font-mono text-mono-sm">QUARANTINED_BOT</span>.</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -418,6 +423,17 @@ print(res.json())</code></pre>
                   </header>
                   <div>
                     <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Repeat form fills from the same lead within 24 hours update HubSpot cleanly while suppressing duplicate Slack pings.</p>
+                  </div>
+                </article>
+
+                <!-- COMPONENT: card-elevated -->
+                <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full rounded border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-2 md:col-span-2">
+                  <header class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Bot &amp; Spam Quarantine</h3>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">DELETE /api/leads/bots</span>
+                  </header>
+                  <div>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Disposable email domains, honeypots, SEO link spam, headless User-Agents, and StopForumSpam hits (<span class="font-mono text-mono-sm">MOCK_MODE=false</span>) are quarantined (<span class="font-mono text-mono-sm">SKIPPED_BOT</span>) and excluded from the default sales view until cleared or restored via <span class="font-mono text-mono-sm">POST /api/leads/:id/reprocess?overrideBot=true</span>.</p>
                   </div>
                 </article>
               </div>
